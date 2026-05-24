@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Struk Pertamina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 24px;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: Arial, sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            font-family: Arial, sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .receipt-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 220px;
+            width: 100%;
+        }
+
+        /* Optimized for thermal printers 57-58mm (PAX A920 Pro, VX990) */
+        .receipt {
+            background: white;
+            width: 100%;
+            max-width: 58mm; /* 58mm thermal paper width */
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 9px;
+            line-height: 1.3;
+            color: #000;
+            border: 2px solid #ddd;
+            padding: 8px 6px;
+            position: relative;
+        }
+
+        /* Logo Pertamina */
+        .pertamina-logo {
+            width: 55%;
+            height: auto;
+            margin: 0 auto 6px;
+            display: block;
+        }
+
+        .receipt-id {
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            margin: 6px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-spbu {
+            text-align: center;
+            font-size: 9px;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .receipt-body {
+            margin: 15px 0;
+        }
+
+        .receipt-row {
+            margin: 1px 0;
+            font-size: 9px;
+            line-height: 1.3;
+            display: flex;
+        }
+
+        .receipt-row .label {
+            width: 90px;
+            display: inline-block;
+        }
+
+        .receipt-row .value {
+            flex: 1;
+        }
+
+        .receipt-row.bold {
+            font-weight: bold;
+        }
+
+        .receipt-divider {
+            border-top: 1px dashed #000;
+            margin: 8px 0;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 8px;
+            line-height: 1.4;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 12px;
+            margin-top: 15px;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                display: none;
+            }
+            .receipt-container {
+                box-shadow: none;
+                max-width: 58mm;
+                padding: 0;
+                border-radius: 0;
+                margin: 0;
+            }
+            .receipt {
+                border: none;
+                max-width: 58mm;
+                width: 58mm;
+                padding: 8px 6px;
+            }
+            @page {
+                size: 58mm auto;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛢️ Generator Struk Pertamina</h1>
+        
+        <form id="strukForm">
+            <div class="form-group">
+                <label for="shift">Shift:</label>
+                <select id="shift" required>
+                    <option value="1">Shift 1</option>
+                    <option value="2">Shift 2</option>
+                    <option value="3">Shift 3</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="noTrans">No. Transaksi:</label>
+                <input type="text" id="noTrans" value="2845973" required>
+            </div>
+
+            <div class="form-group">
+                <label for="tanggal">Tanggal:</label>
+                <input type="date" id="tanggal" required>
+            </div>
+
+            <div class="form-group">
+                <label for="waktu">Waktu (HH:MM:SS):</label>
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <input type="time" id="waktu" required style="flex: 1;">
+                    <span style="font-family: Arial, sans-serif;">:</span>
+                    <input type="number" id="detik" min="0" max="59" value="22" required style="width: 60px; font-family: Arial, sans-serif;" placeholder="SS">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="pulau">Pulau/Pompa:</label>
+                <input type="text" id="pulau" value="15" required>
+            </div>
+
+            <div class="form-group">
+                <label for="jenisBBM">Jenis BBM:</label>
+                <select id="jenisBBM" required>
+                    <option value="PERTALITE">PERTALITE</option>
+                    <option value="PERTAMAX" selected>PERTAMAX</option>
+                    <option value="PERTAMAX TURBO">PERTAMAX TURBO</option>
+                    <option value="DEXLITE">DEXLITE</option>
+                    <option value="PERTAMINA DEX">PERTAMINA DEX</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="hargaPerLiter">Harga/Liter (Rp):</label>
+                <input type="number" id="hargaPerLiter" value="12600" step="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="totalHarga">Total Harga (Rp):</label>
+                <input type="number" id="totalHarga" value="35000" step="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="operator">Operator:</label>
+                <input type="text" id="operator" value="ALDI" required>
+            </div>
+
+            <div class="form-group">
+                <label for="spbuId">ID SPBU:</label>
+                <input type="text" id="spbuId" value="24353148" required>
+            </div>
+
+            <div class="form-group">
+                <label for="spbuNama">Nama SPBU:</label>
+                <input type="text" id="spbuNama" value="SPBU PT. ANUGERAH LESTARI" required>
+            </div>
+
+            <div class="form-group">
+                <label for="spbuAlamat">Alamat SPBU:</label>
+                <input type="text" id="spbuAlamat" value="JL. TERUSAN RYACUDU" required>
+            </div>
+
+            <button type="submit" class="btn">Generate Struk</button>
+            <button type="button" class="btn" onclick="window.print()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">Print Struk</button>
+            <button type="button" class="btn" onclick="saveToPDF()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">Save to PDF</button>
+        </form>
+
+        <div class="info-text">
+            Volume akan dihitung otomatis: Total Harga ÷ Harga/Liter
+        </div>
+    </div>
+
+    <div class="receipt-container">
+        <div class="receipt" id="receipt">
+            <!-- Logo Pertamina - ganti 'pertamina_logo.png' dengan nama file logo Anda -->
+            <img src="pertamina_logo.png" alt="PERTAMINA" class="pertamina-logo">
+
+            <div class="receipt-id" id="spbuId">24353148</div>
+            <div class="receipt-spbu">
+                <div id="spbuNama">SPBU PT. ANUGERAH LESTARI</div>
+                <div id="spbuAlamat">JL. TERUSAN RYACUDU</div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-body">
+                <div class="receipt-row" style="display: block; text-align: left;">
+                    <span>Shift: <span id="displayShift">1</span></span>
+                    <span style="float: right; margin-right: 5px;">No. Trans: <span id="displayNoTrans">2845973</span></span>
+                </div>
+                <div class="receipt-row" style="clear: both;">  Waktu: <span id="displayWaktu">11/05/2026  07:37:22</span></div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-row">
+                    <span class="label">Pulau/Pompa</span>
+                    <span class="value">: <span id="displayPulau">15</span></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Nama Produk</span>
+                    <span class="value">: <span id="displayJenisBBM">PERTAMAX</span></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Harga/Liter</span>
+                    <span class="value">: Rp. <span id="displayHargaPerLiter">12.600</span></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Volume</span>
+                    <span class="value">: (L) <span id="displayVolume">2.780</span></span>
+                </div>
+                <div class="receipt-row bold">
+                    <span class="label">Total Harga</span>
+                    <span class="value">: Rp. <span id="displayTotalHarga">35.000</span></span>
+                </div>
+                <div class="receipt-row">
+                    <span class="label">Operator</span>
+                    <span class="value">: <span id="displayOperator">ALDI</span></span>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-row bold" style="font-size: 11px; display: block;">CASH</div>
+                <div class="receipt-row bold" style="font-size: 11px; display: block; text-align: right;">Rp. <span id="displayCash">35.000</span></div>
+
+                <div class="receipt-divider"></div>
+            </div>
+
+            <div class="receipt-footer">
+                <div>Anda menggunakan subsidi BBM</div>
+                <div>dari negara: Biosolar</div>
+                <div>Rp17.911/liter dan Pertalite</div>
+                <div>Rp7.321/liter. Mari gunakan</div>
+                <div>Pertamax series dan Dex series.</div>
+                <div>Subsidi hanya untuk yang</div>
+                <div>berhak menerimanya.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set default date and time
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            
+            // Set default date to 11/05/2026
+            document.getElementById('tanggal').value = '2026-05-11';
+            
+            // Set default time to 07:37
+            document.getElementById('waktu').value = '07:37';
+            
+            // Generate initial receipt
+            generateReceipt();
+        });
+
+        // Format number to Indonesian Rupiah with comma as thousand separator
+        function formatRupiah(number) {
+            return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Format date to Indonesian format (DD/MM/YYYY)
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        // Format time with seconds
+        function formatTime(timeString, detik) {
+            return timeString + ':' + String(detik).padStart(2, '0');
+        }
+
+        // Format datetime for receipt (DD/MM/YYYY  HH:MM:SS)
+        function formatDateTime(dateString, timeString, detik) {
+            const date = formatDate(dateString);
+            const time = formatTime(timeString, detik);
+            return `${date}  ${time}`;
+        }
+
+        // Calculate volume
+        function calculateVolume(totalHarga, hargaPerLiter) {
+            const volume = totalHarga / hargaPerLiter;
+            return volume.toFixed(3);
+        }
+
+        // Generate receipt
+        function generateReceipt() {
+            const shift = document.getElementById('shift').value;
+            const noTrans = document.getElementById('noTrans').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const waktu = document.getElementById('waktu').value;
+            const detik = document.getElementById('detik').value;
+            const pulau = document.getElementById('pulau').value;
+            const jenisBBM = document.getElementById('jenisBBM').value;
+            const hargaPerLiter = parseInt(document.getElementById('hargaPerLiter').value);
+            const totalHarga = parseInt(document.getElementById('totalHarga').value);
+            const operator = document.getElementById('operator').value;
+            const spbuId = document.getElementById('spbuId').value;
+            const spbuNama = document.getElementById('spbuNama').value;
+            const spbuAlamat = document.getElementById('spbuAlamat').value;
+
+            // Calculate volume
+            const volume = calculateVolume(totalHarga, hargaPerLiter);
+
+            // Update receipt
+            document.getElementById('spbuId').textContent = spbuId;
+            document.getElementById('spbuNama').textContent = spbuNama;
+            document.getElementById('spbuAlamat').textContent = spbuAlamat;
+            document.getElementById('displayShift').textContent = shift;
+            document.getElementById('displayNoTrans').textContent = noTrans;
+            document.getElementById('displayWaktu').textContent = formatDateTime(tanggal, waktu, detik);
+            document.getElementById('displayPulau').textContent = pulau;
+            document.getElementById('displayOperator').textContent = operator;
+            document.getElementById('displayJenisBBM').textContent = jenisBBM;
+            document.getElementById('displayHargaPerLiter').textContent = formatRupiah(hargaPerLiter);
+            document.getElementById('displayVolume').textContent = volume;
+            document.getElementById('displayTotalHarga').textContent = formatRupiah(totalHarga);
+            document.getElementById('displayCash').textContent = formatRupiah(totalHarga);
+        }
+
+        // Handle form submission
+        document.getElementById('strukForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateReceipt();
+        });
+
+        // Real-time update on input change
+        document.querySelectorAll('input, select').forEach(element => {
+            element.addEventListener('input', generateReceipt);
+            element.addEventListener('change', generateReceipt);
+        });
+
+        // Save to PDF function using browser's print to PDF
+        function saveToPDF() {
+            // Trigger browser print dialog
+            // User can choose "Save as PDF" as destination
+            window.print();
+        }
+    </script>
+</body>
+</html>
